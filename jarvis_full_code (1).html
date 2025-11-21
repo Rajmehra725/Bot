@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jarvis AI</title>
+  <style>
+    body {
+      background: #000;
+      color: #0ff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 80px;
+    }
+
+    h1 {
+      color: #0ff;
+      font-size: 32px;
+    }
+
+    #micBtn {
+      background: #111;
+      border: 2px solid #0ff;
+      padding: 15px 35px;
+      font-size: 22px;
+      color: #0ff;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    #status {
+      margin-top: 25px;
+      font-size: 22px;
+      color: #0f0;
+    }
+  </style>
+</head>
+<body>
+  <h1>JARVIS 3D Voice Assistant</h1>
+
+  <button id="micBtn">🎤 Speak</button>
+  <div id="status">Mic: OFF</div>
+
+  <script>
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    let recognizer;
+
+    if (!SpeechRecognition) {
+      alert("Your browser doesn't support Speech Recognition");
+    } else {
+      recognizer = new SpeechRecognition();
+      recognizer.continuous = true;
+      recognizer.interimResults = false;
+      recognizer.lang = "en-US";
+    }
+
+    const micBtn = document.getElementById("micBtn");
+    const status = document.getElementById("status");
+    let isListening = false;
+
+    async function requestPermission() {
+      try {
+        await navigator.mediaDevices.getUserMedia({ audio: true });
+        return true;
+      } catch (e) {
+        status.innerText = "Mic Blocked! Please allow microphone.";
+        status.style.color = "#f00";
+        return false;
+      }
+    }
+
+    async function startListening() {
+      const allowed = await requestPermission();
+      if (!allowed) return;
+
+      recognizer.start();
+      isListening = true;
+      status.innerText = "Listening… 🎧";
+      status.style.color = "#0f0";
+    }
+
+    function stopListening() {
+      recognizer.stop();
+      isListening = false;
+      status.innerText = "Mic: OFF";
+      status.style.color = "#f00";
+    }
+
+    micBtn.addEventListener("click", () => {
+      if (!isListening) startListening();
+      else stopListening();
+    });
+
+    recognizer.onresult = (event) => {
+      const command = event.results[event.results.length - 1][0].transcript
+        .trim()
+        .toLowerCase();
+
+      status.innerText = "You said: " + command;
+
+      if (command.includes("jarvis")) speak("Yes sir, I am listening");
+
+      if (command.includes("your name")) speak("My name is Jarvis");
+
+      if (command.includes("hello")) speak("Hello Sir, how can I help you?");
+    };
+
+    function speak(text) {
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1;
+      utter.pitch = 1;
+      speechSynthesis.speak(utter);
+    }
+  </script>
+</body>
+</html>
